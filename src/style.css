@@ -787,6 +787,21 @@ section {
   font-weight: 800;
 }
 
+.project-skills {
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 0.75rem;
+  border: 1px solid var(--glass-border);
+}
+
+.project-skills strong {
+  color: var(--text-color);
+  margin-right: 0.5rem;
+}
+
 .project-tools {
   margin-bottom: 2rem;
   font-size: 0.95rem;
