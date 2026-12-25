@@ -972,6 +972,10 @@ section {
   background: linear-gradient(135deg, rgba(116, 71, 221, 0.06) 0%, transparent 100%);
 }
 
+.edu-card .timeline-header {
+  margin-bottom: 0;
+}
+
 .edu-meta {
   display: inline-block;
   font-size: 0.92rem;
