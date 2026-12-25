@@ -255,10 +255,209 @@ function setupMobileMenu() {
   });
 }
 
+// Contact Form (Formspree Integration)
+function setupContactForm() {
+  const form = document.getElementById('contact-form');
+  if (!form) return;
+
+  const submitBtn = document.getElementById('contact-submit-btn');
+  const btnText = submitBtn.querySelector('.btn-text');
+  const statusEl = document.getElementById('form-status');
+  const defaultBtnLabel = btnText.textContent;
+  let isSubmitting = false;
+  let statusTimeoutId = null;
+
+  const fields = {
+    name: form.elements['name'],
+    phone: form.elements['phone'],
+    email: form.elements['email'],
+    subject: form.elements['subject'],
+    message: form.elements['message']
+  };
+
+  function setFieldError(fieldName, message) {
+    const input = fields[fieldName];
+    const errorEl = document.getElementById(`error-${fieldName}`);
+    if (!input || !errorEl) return;
+
+    if (message) {
+      input.classList.add('is-invalid');
+      input.setAttribute('aria-invalid', 'true');
+      errorEl.textContent = message;
+    } else {
+      input.classList.remove('is-invalid');
+      input.removeAttribute('aria-invalid');
+      errorEl.textContent = '';
+    }
+  }
+
+  function clearAllErrors() {
+    Object.keys(fields).forEach((key) => setFieldError(key, ''));
+  }
+
+  function showStatus(type, message) {
+    if (statusTimeoutId) {
+      clearTimeout(statusTimeoutId);
+      statusTimeoutId = null;
+    }
+    statusEl.hidden = false;
+    statusEl.className = `form-status ${type}`;
+    statusEl.textContent = message;
+
+    if (type === 'success') {
+      statusTimeoutId = setTimeout(() => {
+        hideStatus();
+      }, 5000);
+    }
+  }
+
+  function hideStatus() {
+    if (statusTimeoutId) {
+      clearTimeout(statusTimeoutId);
+      statusTimeoutId = null;
+    }
+    statusEl.hidden = true;
+    statusEl.className = 'form-status';
+    statusEl.textContent = '';
+  }
+
+  function validateEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+  }
+
+  function validatePhone(value) {
+    if (!/^\+?[\d\s\-()]+$/.test(value)) return false;
+    const digitsOnly = value.replace(/\D/g, '');
+    return digitsOnly.length >= 7 && digitsOnly.length <= 15;
+  }
+
+  function validateForm() {
+    clearAllErrors();
+    let isValid = true;
+    let firstInvalid = null;
+
+    const nameVal = fields.name.value.trim();
+    const phoneVal = fields.phone.value.trim();
+    const emailVal = fields.email.value.trim();
+    const subjectVal = fields.subject.value.trim();
+    const messageVal = fields.message.value.trim();
+
+    if (!nameVal) {
+      setFieldError('name', 'Please enter your name.');
+      isValid = false;
+      firstInvalid = firstInvalid || fields.name;
+    }
+
+    if (!phoneVal) {
+      setFieldError('phone', 'Please enter your contact number.');
+      isValid = false;
+      firstInvalid = firstInvalid || fields.phone;
+    } else if (!validatePhone(phoneVal)) {
+      setFieldError('phone', 'Enter a valid phone number (7–15 digits, optional + country code).');
+      isValid = false;
+      firstInvalid = firstInvalid || fields.phone;
+    }
+
+    if (!emailVal) {
+      setFieldError('email', 'Please enter your email address.');
+      isValid = false;
+      firstInvalid = firstInvalid || fields.email;
+    } else if (!validateEmail(emailVal)) {
+      setFieldError('email', 'Please enter a valid email address.');
+      isValid = false;
+      firstInvalid = firstInvalid || fields.email;
+    }
+
+    if (!subjectVal) {
+      setFieldError('subject', 'Please enter a subject.');
+      isValid = false;
+      firstInvalid = firstInvalid || fields.subject;
+    }
+
+    if (!messageVal) {
+      setFieldError('message', 'Please enter your message.');
+      isValid = false;
+      firstInvalid = firstInvalid || fields.message;
+    }
+
+    if (firstInvalid) {
+      firstInvalid.focus();
+    }
+
+    return isValid;
+  }
+
+  function setLoading(loading) {
+    isSubmitting = loading;
+    submitBtn.disabled = loading;
+    submitBtn.classList.toggle('is-loading', loading);
+    btnText.textContent = loading ? 'Sending...' : defaultBtnLabel;
+  }
+
+  // Clear field errors on user input
+  Object.keys(fields).forEach((key) => {
+    fields[key].addEventListener('input', () => {
+      setFieldError(key, '');
+      if (statusEl.classList.contains('error')) {
+        hideStatus();
+      }
+    });
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    hideStatus();
+
+    if (!validateForm()) {
+      showStatus('error', 'Please fix the highlighted fields before sending your message.');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('name', fields.name.value.trim());
+      formData.append('phone', fields.phone.value.trim());
+      formData.append('email', fields.email.value.trim());
+      formData.append('subject', fields.subject.value.trim());
+      formData.append('message', fields.message.value.trim());
+
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          Accept: 'application/json'
+        }
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok) {
+        form.reset();
+        clearAllErrors();
+        showStatus('success', 'Thank you for reaching out! Your message has been sent successfully, and I will get back to you soon.');
+      } else {
+        const errorMessage = Array.isArray(data.errors) && data.errors.length > 0
+          ? data.errors.map((err) => err.message).join(' ')
+          : 'Unable to send your message right now. Please try again in a moment.';
+        showStatus('error', errorMessage);
+      }
+    } catch {
+      showStatus('error', 'Network error: please check your internet connection and try again.');
+    } finally {
+      setLoading(false);
+    }
+  });
+}
+
 // Load everything
 window.addEventListener('load', () => {
   setupTheme();
   setupMobileMenu();
+  setupContactForm();
   handleScroll();
 
   // Start animations
