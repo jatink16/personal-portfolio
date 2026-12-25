@@ -958,6 +958,36 @@ section {
   margin-bottom: 0;
 }
 
+/* Education Section */
+.education-timeline::before {
+  background: linear-gradient(180deg, var(--accent-secondary), var(--accent-primary));
+}
+
+.edu-dot {
+  background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));
+  box-shadow: 0 0 18px rgba(116, 71, 221, 0.55);
+}
+
+.edu-card::before {
+  background: linear-gradient(135deg, rgba(116, 71, 221, 0.06) 0%, transparent 100%);
+}
+
+.edu-meta {
+  display: inline-block;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  padding: 0.6rem 1rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--glass-border);
+  border-radius: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.edu-meta strong {
+  color: var(--text-color);
+  margin-right: 0.35rem;
+}
+
 /* Certifications Section */
 .certifications-grid {
   display: grid;
