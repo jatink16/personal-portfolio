@@ -1454,3 +1454,303 @@ footer {
     padding: 2rem;
   }
 }
+
+/* Custom Concentric Circle Cursor */
+.cursor-outer,
+.cursor-inner,
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  will-change: transform, width, height, opacity;
+  transition: opacity 0.15s ease, width 0.14s cubic-bezier(0.4, 0, 0.2, 1), height 0.14s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.14s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cursor-outer {
+  width: 55px;
+  height: 55px;
+  border: 2.5px solid #ff4d4d;
+  box-shadow: 0 0 12px rgba(255, 77, 77, 0.25);
+}
+
+.cursor-inner {
+  width: 25px;
+  height: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="light"] .cursor-inner {
+  border-color: rgba(15, 23, 42, 0.45);
+}
+
+.cursor-dot {
+  width: 7px;
+  height: 7px;
+  background-color: var(--text-color);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.custom-cursor-active,
+  body.custom-cursor-active a,
+  body.custom-cursor-active button,
+  body.custom-cursor-active input,
+  body.custom-cursor-active textarea,
+  body.custom-cursor-active .skill-node,
+  body.custom-cursor-active .tool-card {
+    cursor: none !important;
+  }
+
+  body.custom-cursor-active.cursor-visible .cursor-outer,
+  body.custom-cursor-active.cursor-visible .cursor-inner,
+  body.custom-cursor-active.cursor-visible .cursor-dot {
+    opacity: 1;
+  }
+
+  body.custom-cursor-active.cursor-hover .cursor-outer {
+    width: 71px;
+    height: 71px;
+    border-color: #ff4d4d;
+    box-shadow: 0 0 20px rgba(255, 77, 77, 0.45);
+    background-color: rgba(255, 77, 77, 0.08);
+  }
+
+  body.custom-cursor-active.cursor-hover .cursor-inner {
+    width: 32px;
+    height: 32px;
+  }
+
+  body.custom-cursor-active.cursor-click .cursor-outer {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Scroll-Direction Mouse Pill Morph */
+  body.custom-cursor-active.cursor-scrolling .cursor-outer {
+    width: 30px;
+    height: 52px;
+    border-radius: 999px;
+    border-color: #ff4d4d;
+    background-color: rgba(255, 77, 77, 0.06);
+    box-shadow: 0 0 16px rgba(255, 77, 77, 0.35);
+  }
+
+  body.custom-cursor-active.cursor-scrolling .cursor-inner {
+    opacity: 0 !important;
+    width: 10px;
+    height: 10px;
+  }
+
+  body.custom-cursor-active.cursor-scrolling .cursor-dot {
+    transition: margin-top 0.12s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s ease;
+  }
+
+  body.custom-cursor-active.cursor-scrolling.cursor-scroll-down .cursor-dot {
+    margin-top: 11px;
+  }
+
+  body.custom-cursor-active.cursor-scrolling.cursor-scroll-up .cursor-dot {
+    margin-top: -11px;
+  }
+
+  /* Cascading Chevron Arrows on Cursor Scroll Pill */
+  .cursor-chevrons {
+    position: absolute;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease;
+  }
+
+  .cursor-chevrons-down {
+    top: calc(100% + 7px);
+    transform: translateX(-50%);
+  }
+
+  .cursor-chevrons-up {
+    bottom: calc(100% + 7px);
+    transform: translateX(-50%);
+    flex-direction: column-reverse;
+  }
+
+  .cursor-chevrons i {
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-right: 2px solid var(--text-color);
+    border-bottom: 2px solid var(--text-color);
+    opacity: 0.2;
+  }
+
+  .cursor-chevrons-down i {
+    transform: rotate(45deg);
+    margin-top: -5px;
+  }
+
+  .cursor-chevrons-up i {
+    transform: rotate(-135deg);
+    margin-bottom: -5px;
+  }
+
+  body.custom-cursor-active.cursor-scrolling.cursor-scroll-down .cursor-chevrons-down {
+    opacity: 1;
+  }
+
+  body.custom-cursor-active.cursor-scrolling.cursor-scroll-up .cursor-chevrons-up {
+    opacity: 1;
+  }
+
+  body.custom-cursor-active.cursor-scrolling.cursor-scroll-down .cursor-chevrons-down i {
+    animation: chevronWave 0.9s infinite;
+  }
+
+  body.custom-cursor-active.cursor-scrolling.cursor-scroll-up .cursor-chevrons-up i {
+    animation: chevronWave 0.9s infinite;
+  }
+
+  .cursor-chevrons i:nth-child(1) {
+    animation-delay: 0s;
+  }
+
+  .cursor-chevrons i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .cursor-chevrons i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+.cursor-chevrons {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-chevrons {
+    display: flex;
+  }
+}
+
+@keyframes chevronWave {
+  0%, 100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 0.95;
+  }
+}
+
+/* Scroll Direction Indicator */
+.scroll-indicator {
+  position: fixed;
+  right: 2rem;
+  bottom: 2rem;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--panel-bg);
+  backdrop-filter: blur(12px);
+  color: var(--text-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 950;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.scroll-indicator:hover {
+  transform: translateY(-4px) scale(1.06);
+  border-color: #ff4d4d;
+  box-shadow: 0 12px 32px rgba(255, 77, 77, 0.25);
+}
+
+.scroll-indicator.is-holding {
+  transform: scale(0.94);
+  border-color: #ff4d4d;
+  box-shadow: 0 0 26px rgba(255, 77, 77, 0.45);
+}
+
+.scroll-progress-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.scroll-ring-track {
+  fill: none;
+  stroke: var(--glass-border);
+  stroke-width: 2.5;
+}
+
+.scroll-ring-bar {
+  fill: none;
+  stroke: #ff4d4d;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 144.51;
+  stroke-dashoffset: 144.51;
+  transition: stroke-dashoffset 0.12s linear;
+}
+
+.scroll-arrow-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s ease;
+}
+
+.scroll-arrow {
+  animation: scrollBounceDown 1.8s ease-in-out infinite;
+}
+
+.scroll-indicator.scrolling-up .scroll-arrow-wrap {
+  transform: rotate(180deg);
+  color: #ff4d4d;
+}
+
+.scroll-indicator.scrolling-down .scroll-arrow-wrap {
+  transform: rotate(0deg);
+  color: var(--accent-primary);
+}
+
+.scroll-indicator.at-bottom .scroll-arrow-wrap {
+  transform: rotate(180deg);
+  color: #ff4d4d;
+}
+
+.scroll-indicator.scrolling-up .scroll-arrow,
+.scroll-indicator.at-bottom .scroll-arrow {
+  animation-name: scrollBounceDown;
+}
+
+@keyframes scrollBounceDown {
+  0%, 100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@media (max-width: 768px) {
+  .scroll-indicator {
+    right: 1.25rem;
+    bottom: 1.25rem;
+    width: 48px;
+    height: 48px;
+  }
+}

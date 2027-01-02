@@ -453,11 +453,265 @@ function setupContactForm() {
   });
 }
 
+// Custom Concentric Circle Cursor
+function setupCustomCursor() {
+  const outer = document.getElementById('cursor-outer');
+  const inner = document.getElementById('cursor-inner');
+  const dot = document.getElementById('cursor-dot');
+  if (!outer || !inner || !dot) return;
+
+  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!isFinePointer) return;
+
+  document.body.classList.add('custom-cursor-active');
+
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+  let innerX = mouseX;
+  let innerY = mouseY;
+  let outerX = mouseX;
+  let outerY = mouseY;
+  let hasMoved = false;
+
+  const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .skill-node';
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+
+    if (!hasMoved) {
+      innerX = mouseX;
+      innerY = mouseY;
+      outerX = mouseX;
+      outerY = mouseY;
+      hasMoved = true;
+    }
+
+    dot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%, -50%)`;
+    document.body.classList.add('cursor-visible');
+  });
+
+  document.addEventListener('mouseleave', () => {
+    document.body.classList.remove('cursor-visible');
+  });
+
+  document.addEventListener('mouseenter', () => {
+    if (hasMoved) {
+      document.body.classList.add('cursor-visible');
+    }
+  });
+
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest(interactiveSelector)) {
+      document.body.classList.add('cursor-hover');
+    }
+  });
+
+  document.addEventListener('mouseout', (e) => {
+    if (e.target.closest(interactiveSelector)) {
+      document.body.classList.remove('cursor-hover');
+    }
+  });
+
+  document.addEventListener('mousedown', () => {
+    document.body.classList.add('cursor-click');
+  });
+
+  document.addEventListener('mouseup', () => {
+    document.body.classList.remove('cursor-click');
+  });
+
+  // Scroll direction pill gesture on cursor
+  let lastScrollY = window.scrollY;
+  let scrollResetTimer = null;
+
+  function triggerScrollGesture(direction) {
+    document.body.classList.add('cursor-scrolling');
+    document.body.classList.toggle('cursor-scroll-down', direction === 'down');
+    document.body.classList.toggle('cursor-scroll-up', direction === 'up');
+
+    if (scrollResetTimer) clearTimeout(scrollResetTimer);
+    scrollResetTimer = setTimeout(() => {
+      document.body.classList.remove('cursor-scrolling', 'cursor-scroll-down', 'cursor-scroll-up');
+    }, 280);
+  }
+
+  window.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) < 2) return;
+    triggerScrollGesture(e.deltaY > 0 ? 'down' : 'up');
+  }, { passive: true });
+
+  window.addEventListener('scroll', () => {
+    const currentY = window.scrollY;
+    if (Math.abs(currentY - lastScrollY) < 2) return;
+    triggerScrollGesture(currentY > lastScrollY ? 'down' : 'up');
+    lastScrollY = currentY;
+  }, { passive: true });
+
+  function animateCursor() {
+    innerX += (mouseX - innerX) * 0.25;
+    innerY += (mouseY - innerY) * 0.25;
+    outerX += (mouseX - outerX) * 0.14;
+    outerY += (mouseY - outerY) * 0.14;
+
+    inner.style.transform = `translate(${innerX}px, ${innerY}px) translate(-50%, -50%)`;
+    outer.style.transform = `translate(${outerX}px, ${outerY}px) translate(-50%, -50%)`;
+
+    requestAnimationFrame(animateCursor);
+  }
+
+  animateCursor();
+}
+
+// Scroll Direction Indicator
+function setupScrollIndicator() {
+  const indicator = document.getElementById('scroll-indicator');
+  const ringBar = document.getElementById('scroll-ring-bar');
+  if (!indicator || !ringBar) return;
+
+  const circumference = 2 * Math.PI * 23;
+  ringBar.style.strokeDasharray = `${circumference}`;
+  ringBar.style.strokeDashoffset = `${circumference}`;
+
+  let lastScrollY = window.scrollY;
+  let holdTimer = null;
+  let holdRafId = null;
+  let isHolding = false;
+  let suppressNextClick = false;
+  let holdDirection = 'down';
+  let holdSpeed = 16;
+
+  function stopHold() {
+    if (holdTimer) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+    if (holdRafId) {
+      cancelAnimationFrame(holdRafId);
+      holdRafId = null;
+    }
+    if (isHolding) {
+      isHolding = false;
+      suppressNextClick = true;
+    }
+    indicator.classList.remove('is-holding');
+  }
+
+  function stepHoldScroll() {
+    if (!isHolding) return;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+    holdSpeed = Math.min(holdSpeed + 1.4, 48);
+
+    if (holdDirection === 'down') {
+      const nextY = Math.min(window.scrollY + holdSpeed, maxScroll);
+      window.scrollTo({ top: nextY, behavior: 'instant' });
+      if (nextY >= maxScroll) {
+        stopHold();
+        return;
+      }
+    } else {
+      const nextY = Math.max(window.scrollY - holdSpeed, 0);
+      window.scrollTo({ top: nextY, behavior: 'instant' });
+      if (nextY <= 0) {
+        stopHold();
+        return;
+      }
+    }
+
+    holdRafId = requestAnimationFrame(stepHoldScroll);
+  }
+
+  function startHold(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    stopHold();
+    suppressNextClick = false;
+    holdDirection = indicator.classList.contains('scrolling-up') || indicator.classList.contains('at-bottom')
+      ? 'up'
+      : 'down';
+    holdSpeed = 16;
+
+    holdTimer = setTimeout(() => {
+      isHolding = true;
+      indicator.classList.add('is-holding');
+      holdRafId = requestAnimationFrame(stepHoldScroll);
+    }, 220);
+  }
+
+  function updateIndicator() {
+    const currentY = window.scrollY;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    const progress = Math.min(Math.max(currentY / maxScroll, 0), 1);
+
+    ringBar.style.strokeDashoffset = `${circumference * (1 - progress)}`;
+
+    // Don't flip direction mid-hold
+    if (isHolding) {
+      lastScrollY = currentY;
+      return;
+    }
+
+    const atTop = currentY <= 40;
+    const atBottom = maxScroll - currentY <= 40;
+
+    indicator.classList.remove('at-bottom');
+
+    if (atBottom) {
+      indicator.classList.remove('scrolling-down');
+      indicator.classList.add('scrolling-up', 'at-bottom');
+      indicator.title = 'Click or hold to scroll to top';
+      indicator.setAttribute('aria-label', 'Back to top');
+    } else if (atTop) {
+      indicator.classList.remove('scrolling-up');
+      indicator.classList.add('scrolling-down');
+      indicator.title = 'Click to scroll down, hold for bottom';
+      indicator.setAttribute('aria-label', 'Scroll down');
+    } else if (currentY > lastScrollY + 2) {
+      indicator.classList.remove('scrolling-up');
+      indicator.classList.add('scrolling-down');
+      indicator.title = 'Hold to scroll to bottom (click for top)';
+      indicator.setAttribute('aria-label', 'Scrolling down. Hold to go to bottom, click for top.');
+    } else if (currentY < lastScrollY - 2) {
+      indicator.classList.remove('scrolling-down');
+      indicator.classList.add('scrolling-up');
+      indicator.title = 'Hold or click to scroll to top';
+      indicator.setAttribute('aria-label', 'Scrolling up. Hold or click to go to top.');
+    }
+
+    lastScrollY = currentY;
+  }
+
+  indicator.addEventListener('pointerdown', startHold);
+  window.addEventListener('pointerup', stopHold);
+  window.addEventListener('pointercancel', stopHold);
+  indicator.addEventListener('pointerleave', stopHold);
+
+  indicator.addEventListener('click', (event) => {
+    if (suppressNextClick) {
+      suppressNextClick = false;
+      event.preventDefault();
+      return;
+    }
+    if (window.scrollY <= 40) {
+      const about = document.getElementById('about');
+      if (about) {
+        about.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  window.addEventListener('scroll', updateIndicator, { passive: true });
+  updateIndicator();
+}
+
 // Load everything
 window.addEventListener('load', () => {
   setupTheme();
   setupMobileMenu();
   setupContactForm();
+  setupCustomCursor();
+  setupScrollIndicator();
   handleScroll();
 
   // Start animations

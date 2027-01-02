@@ -572,6 +572,30 @@
   </footer>
 
   <script type="module" src="/src/main.js"></script>
+  <div class="cursor-outer" id="cursor-outer" aria-hidden="true">
+    <span class="cursor-chevrons cursor-chevrons-up">
+      <i></i><i></i><i></i>
+    </span>
+    <span class="cursor-chevrons cursor-chevrons-down">
+      <i></i><i></i><i></i>
+    </span>
+  </div>
+  <div class="cursor-inner" id="cursor-inner" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+
+  <!-- Scroll Direction Indicator -->
+  <button id="scroll-indicator" class="scroll-indicator" aria-label="Scroll direction indicator" title="Scroll down">
+    <svg class="scroll-progress-ring" viewBox="0 0 52 52" aria-hidden="true">
+      <circle class="scroll-ring-track" cx="26" cy="26" r="23" />
+      <circle class="scroll-ring-bar" id="scroll-ring-bar" cx="26" cy="26" r="23" />
+    </svg>
+    <span class="scroll-arrow-wrap" aria-hidden="true">
+      <svg class="scroll-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <polyline points="19 12 12 19 5 12"></polyline>
+      </svg>
+    </span>
+  </button>
 </body>
 
 </html>
